@@ -96,6 +96,28 @@ Track deep work, short breaks, and long breaks with dynamic ambient lighting tra
 
 ---
 
+
+---
+
+## Problem Statement & Solution
+
+- **Problem:** Most browser timers lack cross-device persistence, distract users with cluttered layouts, or fail to maintain smooth visual responsiveness alongside audio/session telemetry.
+- **Solution:** **PomoFocusTrack** combines a distraction-free `100vh` React 18 interface and WebGL/CSS ambient lighting with Express + Passport session auth, BroadcastChannel tab sync, and Neon Serverless PostgreSQL persistence via Drizzle ORM.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    Browser["React 18 + Vite UI (Tailwind · TanStack Query · BroadcastChannel)"] <-->|REST / Session Cookies| Express["Node.js + Express API"]
+    Browser -->|WebGL Scene| Spline["Spline 3D / 60FPS GPU Backlight"]
+    Express --> Auth["Passport.js + connect-pg-simple"]
+    Express --> Drizzle["Drizzle ORM + Zod Validators"]
+    Drizzle <--> Neon[("Neon Serverless PostgreSQL")]
+    Express -->|Password Reset| Mail["Resend API / SMTP Nodemailer"]
+```
+
 ## 📁 Project Architecture
 
 ```text
@@ -153,9 +175,63 @@ The application is deployed live and hosted on Render:
 
 ---
 
-## 📝 License
+---
 
-Distributed under the MIT License. See `LICENSE` for details.
+## Installation & Environment Configuration
+
+```bash
+git clone https://github.com/sirshivansh/pomodoro-focus.git
+cd pomodoro-focus
+npm install
+```
+
+Create a `.env` file from `.env.example`:
+
+```env
+DATABASE_URL=postgresql://user:password@host/dbname?sslmode=require
+SESSION_SECRET=replace_with_a_strong_random_secret
+RESEND_API_KEY=your_resend_api_key
+FROM_EMAIL=noreply@yourdomain.com
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your_smtp_user
+SMTP_PASS=your_smtp_password
+NODE_ENV=development
+PORT=5000
+```
+
+### Usage & Type Checking
+
+```bash
+# Push Drizzle schema to PostgreSQL
+npm run db:push
+
+# Start development server (Express + Vite)
+npm run dev
+
+# Type-check TypeScript across client, server, and shared
+npm run check
+
+# Production build & start
+npm run build
+npm start
+```
+
+*(Note: Type checking is configured via `npm run check`; no automated unit test runner is configured yet.)*
+
+---
+
+## Future Enhancements
+
+- Add automated unit and API integration tests (`Vitest`) for session auth and timer state routes.
+- Add focus session CSV/JSON export and calendar integration.
+
+---
+
+## Author & License
+
+- **Author:** [Shivansh Mishra](https://github.com/sirshivansh)
+- **License:** Distributed under the [MIT License](./LICENSE).
 
 <div align="center">
   <br/>
